@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
+import pl.app.presence.presence.application.domain.model.UserPresenceEvent;
 import pl.app.presence.user_status.application.domain.model.UserStatusEvent;
 
 import java.text.MessageFormat;
@@ -20,10 +21,13 @@ import java.util.List;
 class KafkaTopicProperties {
     private static final Logger logger = LoggerFactory.getLogger(KafkaTopicProperties.class);
     private Topic userStatusChanged;
+    private Topic userPresenceChanged;
 
     public List<Topic> getAllTopics() {
         return List.of(
-                userStatusChanged
+                userStatusChanged,
+
+                userPresenceChanged
         );
     }
 
@@ -37,6 +41,7 @@ class KafkaTopicProperties {
     public Topic getTopic(Object event) {
         return switch (event) {
             case UserStatusEvent.UserStatusChangedEvent e -> userStatusChanged;
+            case UserPresenceEvent.UserPresenceChangedEvent e -> userPresenceChanged;
 
             default -> {
                 logger.error("event {} is not configured in properties", event.getClass().getSimpleName());

@@ -19,7 +19,7 @@ import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
-class DomainObjectRatingQueryServiceImpl implements UserStatusQueryService {
+class UserStatusQueryServiceImpl implements UserStatusQueryService {
     private final ReactiveMongoTemplate mongoTemplate;
     private final UserStatusMapper mapper;
 
