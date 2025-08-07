@@ -1,23 +1,23 @@
-package pl.app.presence.user_status.query.adapter.in;
+package pl.app.presence.status.query.adapter;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.app.presence.user_status.query.dto.UserStatusDto;
-import pl.app.presence.user_status.query.port.UserStatusQueryService;
+import pl.app.presence.status.query.dto.StatusDto;
+import pl.app.presence.status.query.port.StatusQueryService;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping(UserStatusQueryRestController.resourcePath)
+@RequestMapping(StatusQueryRestController.resourcePath)
 @RequiredArgsConstructor
-class UserStatusQueryRestController {
-    public static final String resourceName = "user-statuses";
+class StatusQueryRestController {
+    public static final String resourceName = "statuses";
     public static final String resourcePath = "/api/v1/" + resourceName;
-    private final UserStatusQueryService queryService;
+    private final StatusQueryService queryService;
 
     @GetMapping
-    Mono<ResponseEntity<Flux<UserStatusDto>>> fetchAll(
+    Mono<ResponseEntity<Flux<StatusDto>>> fetchAll(
             @RequestParam(required = false) String cursor,
             @RequestParam(required = false) Integer pageSize
     ) {
@@ -25,7 +25,7 @@ class UserStatusQueryRestController {
     }
 
     @GetMapping("/{userId}")
-    Mono<ResponseEntity<Mono<UserStatusDto>>> fetchBy(
+    Mono<ResponseEntity<Mono<StatusDto>>> fetchBy(
             @PathVariable String userId
     ) {
         return Mono.just(ResponseEntity.ok(queryService.fetchBy(userId)));
