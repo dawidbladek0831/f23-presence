@@ -1,25 +1,15 @@
 package pl.app.presence.status.query.service;
 
 import lombok.RequiredArgsConstructor;
-import org.bson.types.ObjectId;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 import pl.app.presence.presence.query.dto.UserPresenceDto;
 import pl.app.presence.presence.query.port.UserPresenceQueryService;
 import pl.app.presence.status.query.dto.StatusDto;
 import pl.app.presence.status.query.port.StatusQueryService;
-import pl.app.presence.user_status.application.domain.model.Status;
-import pl.app.presence.user_status.application.domain.model.StatusManager;
-import pl.app.presence.user_status.application.domain.model.UserStatus;
 import pl.app.presence.user_status.query.dto.UserStatusDto;
 import pl.app.presence.user_status.query.port.UserStatusQueryService;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
