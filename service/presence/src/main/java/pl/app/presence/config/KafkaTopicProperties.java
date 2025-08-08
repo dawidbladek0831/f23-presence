@@ -23,9 +23,12 @@ class KafkaTopicProperties {
     private static final Logger logger = LoggerFactory.getLogger(KafkaTopicProperties.class);
     private Topic userStatusChanged;
     private Topic userPresenceChanged;
+
     private Topic groupMemberAdded;
     private Topic groupMemberRemoved;
     private Topic groupMemberStatusChanged;
+    private Topic addGroupMemberRequested;
+    private Topic removeGroupMemberRequested;
 
     public List<Topic> getAllTopics() {
         return List.of(
@@ -35,7 +38,9 @@ class KafkaTopicProperties {
 
                 groupMemberAdded,
                 groupMemberRemoved,
-                groupMemberStatusChanged
+                groupMemberStatusChanged,
+                addGroupMemberRequested,
+                removeGroupMemberRequested
         );
     }
 
@@ -55,6 +60,8 @@ class KafkaTopicProperties {
             case GroupMemberEvent.GroupMemberAddedEvent e -> groupMemberAdded;
             case GroupMemberEvent.GroupMemberRemovedEvent e -> groupMemberRemoved;
             case GroupMemberEvent.GroupMemberStatusChangedEvent e -> groupMemberStatusChanged;
+            case GroupMemberEvent.AddGroupMemberRequestedEvent e -> addGroupMemberRequested;
+            case GroupMemberEvent.RemoveGroupMemberRequestedEvent e -> removeGroupMemberRequested;
 
             default -> {
                 logger.error("event {} is not configured in properties", event.getClass().getSimpleName());

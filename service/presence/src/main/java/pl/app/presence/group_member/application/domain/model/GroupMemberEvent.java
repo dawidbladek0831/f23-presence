@@ -51,4 +51,20 @@ public interface GroupMemberEvent {
         ) {
         }
     }
+
+    record AddGroupMemberRequestedEvent(
+            ObjectId id,
+            String domainObjectType,
+            String domainObjectId,
+            String userId
+    ) implements DomainObjectEvent {
+    }
+
+    record RemoveGroupMemberRequestedEvent(
+            ObjectId id,
+            String domainObjectType,
+            String domainObjectId,
+            String userId
+    ) implements DomainObjectEvent {
+    }
 }

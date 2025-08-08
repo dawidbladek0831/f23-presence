@@ -10,33 +10,26 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import pl.app.presence.group_member.application.domain.model.GroupMember;
 import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
-import pl.app.presence.group_member.query.port.GroupMemberQueryService;
+import pl.app.presence.group_member.query.port.GroupMembersReadModelQueryService;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 class GroupMemberStatusChangedSendPolicy {
     private static final Logger logger = LoggerFactory.getLogger(GroupMemberStatusChangedSendPolicy.class);
     private final PolicyProperties policyProperties;
-    private final GroupMemberQueryService queryService;
+    private final GroupMembersReadModelQueryService queryService;
 
     private final IndividualMessageSendPolicy individualMessageSendPolicy;
     private final AggregatedMessageSendPolicy aggregatedMessageSendPolicy;
 
     private Mono<Void> handle(GroupMemberEvent.GroupMemberStatusChangedEvent event) {
-        return fetchGroupMembers(event.domainObjectType(), event.domainObjectId())
+        return queryService.fetchGroupMemberBy(event.domainObjectType(), event.domainObjectId()).collectList()
                 .flatMap(groupMembers -> groupMembers.size() < policyProperties.getGroupSize()
                         ? individualMessageSendPolicy.handle(event)
                         : aggregatedMessageSendPolicy.handle(event)
                 );
-    }
-
-    private Mono<List<GroupMember>> fetchGroupMembers(String domainObjectType, String domainObjectId) {
-        return queryService.fetchAllBy(domainObjectType, domainObjectId).collectList();
     }
 
     @Data
