@@ -13,4 +13,8 @@ public enum Presence {
     Presence(String name) {
         this.name = name;
     }
+
+    public static Presence getDefault() {
+        return ONLINE;
+    }
 }

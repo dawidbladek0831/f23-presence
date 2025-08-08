@@ -10,6 +10,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "group-member")
 @Getter
 @NoArgsConstructor
+@CompoundIndex(name = "user_idx", def = "{'userId': 1}")
+@CompoundIndex(name = "domain-object_idx", def = "{'domainObjectType': 1, 'domainObjectId': 1}")
 @CompoundIndex(name = "domain-object_user_idx", def = "{'domainObjectType': 1, 'domainObjectId': 1, 'userId': 1}")
 public class GroupMember {
     @Id

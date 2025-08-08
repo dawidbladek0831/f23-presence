@@ -38,6 +38,10 @@ public class StatusManager {
         return STATUS_INSTANCES.get(type);
     }
 
+    public static Status getDefaultInstance() {
+        return STATUS_INSTANCES.get(Status.Type.ONLINE);
+    }
+
     public static Map<Status.Type, Status> getInstances() {
         return STATUS_INSTANCES;
     }
