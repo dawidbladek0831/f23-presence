@@ -23,6 +23,9 @@ class SSEController {
             @PathVariable String userId
     ) {
         return emitterManager.getFluxForUser(userId)
+                .startWith(ServerSentEvent.builder()
+                        .data("Opened SSE chanel")
+                        .build())
                 .doFinally(signalType -> emitterManager.removeUser(userId));
     }
 }

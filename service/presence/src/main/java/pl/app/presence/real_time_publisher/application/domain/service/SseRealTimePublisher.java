@@ -16,7 +16,7 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 class SseRealTimePublisher implements RealTimePublisher {
-    private static Logger logger = LoggerFactory.getLogger(SseRealTimePublisher.class);
+    private static final Logger logger = LoggerFactory.getLogger(SseRealTimePublisher.class);
     private final SubscriptionRegistry subscriptionRegistry;
     private final SseEmitterManager emitterManager;
     private final ObjectMapper objectMapper;

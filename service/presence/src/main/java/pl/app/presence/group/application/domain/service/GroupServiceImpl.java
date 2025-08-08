@@ -84,11 +84,11 @@ class GroupServiceImpl implements GroupService {
                                     .thenReturn(domain);
                         })
         ).doOnSubscribe(subscription ->
-                logger.debug("changing group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
+                logger.debug("changing group member status: {}-{} {}", command.domainObjectType(), command.domainObjectId(), command.userId())
         ).flatMap(Function.identity()).doOnSuccess(domain ->
-                logger.info("changed group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
+                logger.info("changed group member status: {}-{} {}", command.domainObjectType(), command.domainObjectId(), command.userId())
         ).doOnError(e ->
-                logger.error("exception occurred while changing group member: {}-{}-{}, exception: {}", command.domainObjectType(), command.domainObjectId(), command.userId(), e.toString())
+                logger.error("exception occurred while changing group member status: {}-{} {}, exception: {}", command.domainObjectType(), command.domainObjectId(), command.userId(), e.toString())
         );
     }
 }

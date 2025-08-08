@@ -6,6 +6,7 @@ import pl.app.presence.presence.application.domain.model.Presence;
 import pl.app.presence.user_status.application.domain.model.Status;
 
 import java.time.Instant;
+import java.util.List;
 
 public interface GroupMemberEvent {
     record GroupMemberAddedEvent(
@@ -34,5 +35,20 @@ public interface GroupMemberEvent {
             Status status,
             String customMessage
     ) implements DomainObjectEvent {
+    }
+
+    record AggregatedGroupMembersStatusChangedEvent(
+            String domainObjectType,
+            String domainObjectId,
+            List<Member> members
+    ) {
+        public record Member(
+                String userId,
+                Presence presence,
+                Instant lastSeen,
+                Status status,
+                String customMessage
+        ) {
+        }
     }
 }
