@@ -10,7 +10,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import pl.app.common.event.EventPublisher;
 import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
-import pl.app.presence.group_member.query.port.GroupMemberQueryService;
+import pl.app.presence.group_member.query.port.MemberGroupsReadModelQueryService;
 import pl.app.presence.presence.application.domain.model.UserPresenceEvent;
 import reactor.core.publisher.Mono;
 
@@ -20,13 +20,12 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 class UserPresenceChangedPolicy {
     private static final Logger logger = LoggerFactory.getLogger(UserPresenceChangedPolicy.class);
-    private final GroupMemberQueryService queryService;
     private final EventPublisher eventPublisher;
+    private final MemberGroupsReadModelQueryService queryService;
 
-    // todo read from read model
     private Mono<Void> handle(UserPresenceEvent.UserPresenceChangedEvent event) {
         return Mono.fromCallable(() ->
-                queryService.fetchAllBy(event.userId())
+                queryService.fetchGroupMemberBy(event.userId())
                         .flatMap(domain -> eventPublisher.publish(new GroupMemberEvent.GroupMemberStatusChangedEvent(
                                         domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId(),
                                         event.presence(), event.lastSeen(),

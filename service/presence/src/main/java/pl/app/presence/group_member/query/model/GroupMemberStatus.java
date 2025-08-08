@@ -15,7 +15,7 @@ import java.time.Instant;
 @Getter
 @NoArgsConstructor
 @CompoundIndex(name = "domain-object_user_idx", def = "{'domainObjectType': 1, 'domainObjectId': 1, 'userId': 1}")
-public class GroupMember {
+public class GroupMemberStatus {
     @Id
     private ObjectId id;
     private String domainObjectType;
