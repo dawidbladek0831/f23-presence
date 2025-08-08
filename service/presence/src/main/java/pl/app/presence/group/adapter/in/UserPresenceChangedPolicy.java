@@ -18,7 +18,7 @@ import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
-public class UserPresenceChangedPolicy {
+class UserPresenceChangedPolicy {
     private static final Logger logger = LoggerFactory.getLogger(UserPresenceChangedPolicy.class);
     private final GroupService groupService;
     private final GroupMemberQueryService queryService;
@@ -35,9 +35,9 @@ public class UserPresenceChangedPolicy {
                         )
                         .collectList().then()
         ).doOnSubscribe(subscription ->
-                logger.debug("UserPresenceChangedPolicy process starting")
+                logger.trace("UserPresenceChangedPolicy process starting")
         ).flatMap(Function.identity()).doOnSuccess(domain ->
-                logger.info("UserPresenceChangedPolicy process ended ")
+                logger.trace("UserPresenceChangedPolicy process ended ")
         ).doOnError(e ->
                 logger.error("exception occurred exception: {}", e.toString())
         );

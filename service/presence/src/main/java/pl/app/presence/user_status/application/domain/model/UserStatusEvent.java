@@ -7,7 +7,7 @@ public interface UserStatusEvent {
     record UserStatusChangedEvent(
             ObjectId id,
             String userId,
-            Status.Type type,
+            Status status,
             String customMessage
     ) implements Event {
     }

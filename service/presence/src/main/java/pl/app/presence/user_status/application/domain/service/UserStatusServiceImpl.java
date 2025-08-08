@@ -37,7 +37,7 @@ class UserStatusServiceImpl implements UserStatusService {
                             domain.setType(StatusManager.getInstance(command.status()));
                             domain.setCustomMessage(command.customMessage());
                             return mongoTemplate.save(domain)
-                                    .then(eventPublisher.publish(new UserStatusEvent.UserStatusChangedEvent(domain.getId(), domain.getUserId(), domain.getType(), domain.getCustomMessage())))
+                                    .then(eventPublisher.publish(new UserStatusEvent.UserStatusChangedEvent(domain.getId(), domain.getUserId(), StatusManager.getInstance(domain.getType()), domain.getCustomMessage())))
                                     .thenReturn(domain);
                         })
         ).doOnSubscribe(subscription ->
