@@ -7,4 +7,6 @@ public interface GroupService {
     Mono<GroupMember> add(GroupCommand.AddGroupMemberCommand command);
 
     Mono<GroupMember> remove(GroupCommand.RemoveGroupMemberCommand command);
+
+    Mono<GroupMember> changeStatus(GroupCommand.ChangeGroupMemberStatusCommand command);
 }

@@ -11,6 +11,7 @@ import pl.app.presence.group.application.domain.model.GroupMemberException;
 import pl.app.presence.group.application.port.in.GroupCommand;
 import pl.app.presence.group.application.port.in.GroupService;
 import pl.app.presence.group.application.port.out.GroupMemberDomainRepository;
+import pl.app.presence.status.query.port.StatusQueryService;
 import reactor.core.publisher.Mono;
 
 import java.util.function.Function;
@@ -22,18 +23,23 @@ class GroupServiceImpl implements GroupService {
 
     private final EventPublisher eventPublisher;
     private final GroupMemberDomainRepository repository;
+    private final StatusQueryService statusQueryService;
 
     @Override
     public Mono<GroupMember> add(GroupCommand.AddGroupMemberCommand command) {
         return Mono.fromCallable(() ->
                 repository.fetchByDomainObjectAndUser(command.domainObjectType(), command.domainObjectId(), command.userId())
                         .flatMap(Mono::just)
-                        .onErrorResume(GroupMemberException.NotFoundGroupMemberException.class, e -> {
-                            var domain = new GroupMember(command.domainObjectType(), command.domainObjectId(), command.userId());
-                            return repository.save(domain)
-                                    .then(eventPublisher.publish(new GroupMemberEvent.GroupMemberAddedEvent(domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId())))
-                                    .thenReturn(domain);
-                        })
+                        .onErrorResume(GroupMemberException.NotFoundGroupMemberException.class, e ->
+                                statusQueryService.fetchBy(command.userId())
+                                        .flatMap(status -> {
+                                            var domain = new GroupMember(command.domainObjectType(), command.domainObjectId(), command.userId());
+                                            domain.setStatus(status.getPresence(), status.getLastSeen(), status.getStatus(), status.getCustomMessage());
+                                            return repository.save(domain)
+                                                    .then(eventPublisher.publish(new GroupMemberEvent.GroupMemberAddedEvent(domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId())))
+                                                    .thenReturn(domain);
+                                        })
+                        )
         ).doOnSubscribe(subscription ->
                 logger.debug("adding group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
         ).flatMap(Function.identity()).doOnSuccess(domain ->
@@ -58,6 +64,31 @@ class GroupServiceImpl implements GroupService {
                 logger.info("removed group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
         ).doOnError(e ->
                 logger.error("exception occurred while removing group member: {}-{}-{}, exception: {}", command.domainObjectType(), command.domainObjectId(), command.userId(), e.toString())
+        );
+    }
+
+    @Override
+    public Mono<GroupMember> changeStatus(GroupCommand.ChangeGroupMemberStatusCommand command) {
+        return Mono.fromCallable(() ->
+                repository.fetchByDomainObjectAndUser(command.domainObjectType(), command.domainObjectId(), command.userId())
+                        .flatMap(domain -> {
+                            domain.setStatus(
+                                    command.presence(), command.lastSeen(), command.status(), command.customMessage()
+                            );
+                            return repository.save(domain)
+                                    .then(eventPublisher.publish(new GroupMemberEvent.GroupMemberStatusChangedEvent(
+                                            domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId(),
+                                            domain.getPresence(), domain.getLastSeen(),
+                                            domain.getStatus(), domain.getCustomMessage()
+                                    )))
+                                    .thenReturn(domain);
+                        })
+        ).doOnSubscribe(subscription ->
+                logger.debug("changing group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
+        ).flatMap(Function.identity()).doOnSuccess(domain ->
+                logger.info("changed group member: {}-{}-{}", command.domainObjectType(), command.domainObjectId(), command.userId())
+        ).doOnError(e ->
+                logger.error("exception occurred while changing group member: {}-{}-{}, exception: {}", command.domainObjectType(), command.domainObjectId(), command.userId(), e.toString())
         );
     }
 }

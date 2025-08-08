@@ -24,7 +24,7 @@ class PresenceCreationPolicy {
                     .thenReturn(domain);
         }
         return mongoTemplate.save(domain)
-                .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence())))
+                .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence(), domain.getLastSeen())))
                 .thenReturn(domain);
     }
 }

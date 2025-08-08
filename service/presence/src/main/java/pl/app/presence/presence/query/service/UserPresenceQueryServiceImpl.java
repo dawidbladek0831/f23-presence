@@ -15,6 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 @Component
@@ -29,7 +30,7 @@ class UserPresenceQueryServiceImpl implements UserPresenceQueryService {
                 .matching(Query.query(Criteria
                         .where("userId").is(userId)
                 )).one()
-                .defaultIfEmpty(new UserPresence(userId, Presence.OFFLINE, Instant.MIN))
+                .defaultIfEmpty(new UserPresence(userId, Presence.OFFLINE, Instant.now().minus(1, ChronoUnit.DAYS)))
                 .map(e -> mapper.map(e, UserPresenceDto.class));
     }
 

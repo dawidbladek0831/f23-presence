@@ -31,7 +31,7 @@ class UserDisconnectionPolicy {
         fetchAll().flatMap(domain -> {
                     domain.changePresence(Presence.OFFLINE);
                     return mongoTemplate.save(domain)
-                            .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence())))
+                            .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence(), domain.getLastSeen())))
                             .thenReturn(domain)
                             .onErrorResume(e -> {
                                 logger.error("exception occurred while changing user presence: {}, exception: {}", domain.getUserId(), e.toString());
@@ -39,8 +39,8 @@ class UserDisconnectionPolicy {
                             });
                 })
                 .collectList()
-                .doOnSuccess(domain ->
-                        logger.debug("UserDisconnectionPolicy process ended")
+                .doOnSuccess(list ->
+                        logger.debug("UserDisconnectionPolicy process ended, logged out: {} users", list.size())
                 ).block();
     }
 
@@ -48,7 +48,7 @@ class UserDisconnectionPolicy {
         return mongoTemplate.query(UserPresence.class)
                 .matching(Query.query(Criteria
                         .where("presence").in(Presence.IDLE, Presence.ONLINE)
-                        .and("lastSeen").lt(Instant.now().minus(2, ChronoUnit.MINUTES))
+                        .and("lastSeen").lt(Instant.now().minus(1, ChronoUnit.MINUTES))
                 )).all();
     }
 }

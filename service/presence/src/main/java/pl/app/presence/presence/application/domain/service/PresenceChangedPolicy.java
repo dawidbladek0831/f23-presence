@@ -16,13 +16,12 @@ class PresenceChangedPolicy {
     private final EventPublisher eventPublisher;
 
     public Mono<UserPresence> process(UserPresence domain, Presence newPresence) {
-        domain.updateLastSeen();
         if (domain.getPresence().equals(newPresence)) {
             return mongoTemplate.save(domain);
         }
         domain.changePresence(newPresence);
         return mongoTemplate.save(domain)
-                .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence())))
+                .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence(), domain.getLastSeen())))
                 .thenReturn(domain);
     }
 }

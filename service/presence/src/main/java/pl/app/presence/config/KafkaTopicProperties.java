@@ -25,6 +25,7 @@ class KafkaTopicProperties {
     private Topic userPresenceChanged;
     private Topic groupMemberAdded;
     private Topic groupMemberRemoved;
+    private Topic groupMemberStatusChanged;
 
     public List<Topic> getAllTopics() {
         return List.of(
@@ -33,7 +34,8 @@ class KafkaTopicProperties {
                 userPresenceChanged,
 
                 groupMemberAdded,
-                groupMemberRemoved
+                groupMemberRemoved,
+                groupMemberStatusChanged
         );
     }
 
@@ -52,6 +54,7 @@ class KafkaTopicProperties {
 
             case GroupMemberEvent.GroupMemberAddedEvent e -> groupMemberAdded;
             case GroupMemberEvent.GroupMemberRemovedEvent e -> groupMemberRemoved;
+            case GroupMemberEvent.GroupMemberStatusChangedEvent e -> groupMemberStatusChanged;
 
             default -> {
                 logger.error("event {} is not configured in properties", event.getClass().getSimpleName());

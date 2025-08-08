@@ -33,5 +33,6 @@ public class UserPresence {
 
     public void changePresence(Presence newPresence) {
         this.presence = newPresence;
+        this.updateLastSeen();
     }
 }
