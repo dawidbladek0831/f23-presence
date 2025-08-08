@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
-import pl.app.presence.group.application.domain.model.GroupMemberEvent;
+import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
 import pl.app.presence.presence.application.domain.model.UserPresenceEvent;
 import pl.app.presence.user_status.application.domain.model.UserStatusEvent;
 
