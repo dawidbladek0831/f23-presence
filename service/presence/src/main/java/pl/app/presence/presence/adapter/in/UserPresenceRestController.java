@@ -22,7 +22,7 @@ class UserPresenceRestController {
     Mono<ResponseEntity<Void>> process(
             @RequestBody UserPresenceCommand.ProcessHeartbeatCommand command
     ) {
-        return service.process(command)
+        return service.upsert(new UserPresenceCommand.UpsertPresenceCommand(command.userId(), command.presence()))
                 .map(e -> ResponseEntity.noContent().build());
     }
 }

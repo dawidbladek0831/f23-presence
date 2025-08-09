@@ -16,6 +16,7 @@ class PresenceChangedPolicy {
     private final EventPublisher eventPublisher;
 
     public Mono<UserPresence> process(UserPresence domain, Presence newPresence) {
+        domain.updateLastSeen();
         if (domain.getPresence().equals(newPresence)) {
             return mongoTemplate.save(domain);
         }

@@ -19,10 +19,6 @@ class PresenceCreationPolicy {
 
     public Mono<UserPresence> process(String userId, Presence newPresence) {
         var domain = new UserPresence(userId, newPresence, Instant.now());
-        if (Presence.OFFLINE.equals(domain.getPresence())) {
-            return mongoTemplate.save(domain)
-                    .thenReturn(domain);
-        }
         return mongoTemplate.save(domain)
                 .then(eventPublisher.publish(new UserPresenceEvent.UserPresenceChangedEvent(domain.getId(), domain.getUserId(), domain.getPresence(), domain.getLastSeen())))
                 .thenReturn(domain);

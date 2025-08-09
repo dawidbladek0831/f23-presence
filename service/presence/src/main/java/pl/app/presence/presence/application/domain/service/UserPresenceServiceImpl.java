@@ -19,22 +19,25 @@ class UserPresenceServiceImpl implements UserPresenceService {
     private static final Logger logger = LoggerFactory.getLogger(UserPresenceServiceImpl.class);
     private final UserPresenceDomainRepository repository;
 
-    private final PresenceChangedPolicy presenceChangedPolicy;
     private final PresenceCreationPolicy presenceCreationPolicy;
+    private final PresenceChangeDelayPolicy presenceChangeDelayPolicy;
 
     @Override
-    public Mono<UserPresence> process(UserPresenceCommand.ProcessHeartbeatCommand command) {
+    public Mono<UserPresence> upsert(UserPresenceCommand.UpsertPresenceCommand command) {
         return Mono.fromCallable(() ->
                 repository.fetch(command.userId())
-                        .flatMap(domain -> presenceChangedPolicy.process(domain, command.presence()))
+                        .flatMap(domain -> {
+                            domain.updateLastSeen();
+                            return repository.save(domain);
+                        })
+                        .flatMap(domain -> presenceChangeDelayPolicy.process(domain, command.presence()))
                         .onErrorResume(UserPresenceException.NotFoundUserPresenceException.class, e -> presenceCreationPolicy.process(command.userId(), command.presence()))
         ).doOnSubscribe(subscription ->
-                logger.debug("processing user heartbeat: {}", command.userId())
+                logger.trace("upserting user presence: {}", command.userId())
         ).flatMap(Function.identity()).doOnSuccess(domain ->
-                logger.info("processed user heartbeat: {}", command.userId())
+                logger.debug("upserted user presence: {}", command.userId())
         ).doOnError(e ->
-                logger.error("exception occurred while processing user heartbeat: {}, exception: {}", command.userId(), e.toString())
+                logger.error("exception occurred while upserting user presence: {}, exception: {}", command.userId(), e.toString())
         );
     }
-
 }

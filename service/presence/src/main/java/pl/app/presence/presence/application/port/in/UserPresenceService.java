@@ -4,5 +4,5 @@ import pl.app.presence.presence.application.domain.model.UserPresence;
 import reactor.core.publisher.Mono;
 
 public interface UserPresenceService {
-    Mono<UserPresence> process(UserPresenceCommand.ProcessHeartbeatCommand command);
+    Mono<UserPresence> upsert(UserPresenceCommand.UpsertPresenceCommand command);
 }

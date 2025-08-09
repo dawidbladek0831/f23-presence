@@ -60,7 +60,7 @@ class UserStatusChangedPolicy {
                 topics = "${app.kafka.topic.user-status-changed.name}"
         )
         public void UserStatusChangedEvent(ConsumerRecord<ObjectId, UserStatusEvent.UserStatusChangedEvent> record) {
-            logger.debug("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
+            logger.trace("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
             userPresenceChangedPolicy.handle(record.value()).block();
         }
     }
