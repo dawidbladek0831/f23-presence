@@ -96,6 +96,28 @@ class KafkaConfig {
         }
 
         @Bean
+        public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<ObjectId, Object>> kafkaBatchListenerContainerFactory(
+                CommonErrorHandler commonErrorHandler,
+                Deserializer<ObjectId> objectIdDeserializer,
+                JsonDeserializer<Object> jsonDeserializer
+        ) {
+            ConsumerFactory<ObjectId, Object> consumerFactory = new DefaultKafkaConsumerFactory<>(consumerConfig(),
+                    () -> objectIdDeserializer, () -> jsonDeserializer);
+
+            Map<String, Object> configProps = new HashMap<>();
+            configProps.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, "100");
+            consumerFactory.updateConfigs(configProps);
+
+            ConcurrentKafkaListenerContainerFactory<ObjectId, Object> factory = new ConcurrentKafkaListenerContainerFactory<>();
+            factory.setConsumerFactory(consumerFactory);
+            factory.setConcurrency(1);
+            factory.getContainerProperties().setPollTimeout(3000);
+            factory.setBatchListener(true);
+            factory.setCommonErrorHandler(commonErrorHandler);
+            return factory;
+        }
+
+        @Bean
         CommonErrorHandler commonErrorHandler(
                 BackOff defaultBackOff,
                 ConsumerRecordRecoverer deadLetterRecoverer

@@ -13,7 +13,6 @@ import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
 import pl.app.presence.group_member.query.port.MemberGroupsReadModelQueryService;
 import pl.app.presence.presence.query.port.UserPresenceQueryService;
 import pl.app.presence.user_status.application.domain.model.UserStatusEvent;
-import pl.app.presence.user_status.query.port.UserStatusQueryService;
 import reactor.core.publisher.Mono;
 
 import java.util.function.Function;
@@ -38,7 +37,7 @@ class UserStatusChangedPolicy {
                                 )
                                 .collectList()
                         )
-                .then()
+                        .then()
         ).doOnSubscribe(subscription ->
                 logger.trace("UserStatusChangedPolicy process starting")
         ).flatMap(Function.identity()).doOnSuccess(domain ->

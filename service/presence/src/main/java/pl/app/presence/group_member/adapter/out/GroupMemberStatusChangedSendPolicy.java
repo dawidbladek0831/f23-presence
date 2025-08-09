@@ -2,7 +2,7 @@ package pl.app.presence.group_member.adapter.out;
 
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.bson.types.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
 import pl.app.presence.group_member.query.port.GroupMembersReadModelQueryService;
 import reactor.core.publisher.Mono;
+
+import java.util.stream.StreamSupport;
 
 @Component
 @RequiredArgsConstructor
@@ -25,11 +27,12 @@ class GroupMemberStatusChangedSendPolicy {
     private final AggregatedMessageSendPolicy aggregatedMessageSendPolicy;
 
     private Mono<Void> handle(GroupMemberEvent.GroupMemberStatusChangedEvent event) {
-        return queryService.fetchGroupMemberBy(event.domainObjectType(), event.domainObjectId()).collectList()
+        queryService.fetchGroupMemberBy(event.domainObjectType(), event.domainObjectId()).collectList()
                 .flatMap(groupMembers -> groupMembers.size() < policyProperties.getGroupSize()
                         ? individualMessageSendPolicy.handle(event)
                         : aggregatedMessageSendPolicy.handle(event)
-                );
+                ).block();
+        return Mono.empty();
     }
 
     @Data
@@ -43,17 +46,18 @@ class GroupMemberStatusChangedSendPolicy {
     @ConditionalOnProperty(value = "app.kafka.listeners.enable", matchIfMissing = true)
     @RequiredArgsConstructor
     static class EventListener {
-        private static final Logger logger = LoggerFactory.getLogger(EventListener.class);
         private final GroupMemberStatusChangedSendPolicy policy;
 
         @KafkaListener(
                 id = "group-member-status-changed--event-listener--group--group-member-status-changed-policy",
                 groupId = "${app.kafka.consumer.group-id}--group--group-member-status-changed-policy",
-                topics = "${app.kafka.topic.group-member-status-changed.name}"
+                topics = "${app.kafka.topic.group-member-status-changed.name}",
+                batch = "true",
+                containerFactory = "kafkaBatchListenerContainerFactory"
         )
-        public void GroupMemberStatusChangedEvent(ConsumerRecord<ObjectId, GroupMemberEvent.GroupMemberStatusChangedEvent> record) {
-            logger.debug("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
-            policy.handle(record.value()).block();
+        public void GroupMemberStatusChangedEvent(ConsumerRecords<ObjectId, GroupMemberEvent.GroupMemberStatusChangedEvent> records) {
+            StreamSupport.stream(records.spliterator(), true)
+                    .forEach(record -> policy.handle(record.value()).block());
         }
     }
 
