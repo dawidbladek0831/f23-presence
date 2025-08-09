@@ -12,6 +12,7 @@ import pl.app.common.event.EventPublisher;
 import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
 import pl.app.presence.group_member.query.port.MemberGroupsReadModelQueryService;
 import pl.app.presence.presence.application.domain.model.UserPresenceEvent;
+import pl.app.presence.user_status.query.port.UserStatusQueryService;
 import reactor.core.publisher.Mono;
 
 import java.util.function.Function;
@@ -22,17 +23,19 @@ class UserPresenceChangedPolicy {
     private static final Logger logger = LoggerFactory.getLogger(UserPresenceChangedPolicy.class);
     private final EventPublisher eventPublisher;
     private final MemberGroupsReadModelQueryService queryService;
+    private final UserStatusQueryService userStatusQueryService;
 
     private Mono<Void> handle(UserPresenceEvent.UserPresenceChangedEvent event) {
         return Mono.fromCallable(() ->
-                queryService.fetchGroupMemberBy(event.userId())
-                        .flatMap(domain -> eventPublisher.publish(new GroupMemberEvent.GroupMemberStatusChangedEvent(
-                                        domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId(),
-                                        event.presence(), event.lastSeen(),
-                                        null, null
-                                ))
-                        )
-                        .collectList().then()
+                userStatusQueryService.fetchBy(event.userId())
+                        .flatMap(status -> queryService.fetchGroupMemberBy(event.userId())
+                                .flatMap(domain -> eventPublisher.publish(new GroupMemberEvent.GroupMemberStatusChangedEvent(
+                                                domain.getId(), domain.getDomainObjectType(), domain.getDomainObjectId(), domain.getUserId(),
+                                                event.presence(), event.lastSeen(),
+                                                status.getStatus(), status.getCustomMessage()
+                                        ))
+                                ).collectList()
+                        ).then()
         ).doOnSubscribe(subscription ->
                 logger.trace("UserPresenceChangedPolicy process starting")
         ).flatMap(Function.identity()).doOnSuccess(domain ->

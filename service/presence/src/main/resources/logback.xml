@@ -39,7 +39,7 @@
     <logger name="pl.app" level="DEBUG" additivity="false">
         <appender-ref ref="CUSTOM_CONSOLE"/>
     </logger>
-    <logger name="pl.app.presence.config" level="DEBUG" additivity="false">
+    <logger name="pl.app.presence.config" level="INFO" additivity="false">
         <appender-ref ref="CUSTOM_CONSOLE_2"/>
     </logger>
 

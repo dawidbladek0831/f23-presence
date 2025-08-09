@@ -31,9 +31,12 @@ class AggregatedMessageSendPolicy {
 
     private void init() {
         sink.asFlux()
-                .buffer(Duration.ofMillis(policyProperties.getBufferingTimespan()))
-                .filter(events -> !events.isEmpty())
-                .flatMap(this::processBatch)
+                .groupBy(e -> e.domainObjectType() + ":" + e.domainObjectId())
+                .flatMap(groupedFlux -> groupedFlux
+                        .bufferTimeout(policyProperties.getMaxBatchSize(), Duration.ofMillis(policyProperties.getBufferingTimespan()))
+                        .filter(events -> !events.isEmpty())
+                        .flatMap(this::processBatch)
+                )
                 .subscribe(
                         unused -> logger.info("sent aggregated messages"),
                         error -> logger.error("exception occurred while sending aggregated messages, exception: {}", error.toString())
@@ -46,22 +49,20 @@ class AggregatedMessageSendPolicy {
     }
 
     private Mono<Void> processBatch(List<GroupMemberEvent.GroupMemberStatusChangedEvent> events) {
-        Map<String, List<GroupMemberEvent.GroupMemberStatusChangedEvent>> groupedByDomainObject = events.stream()
-                .collect(Collectors.groupingBy(e -> e.domainObjectType() + ":" + e.domainObjectId()));
-
-        return Flux.fromIterable(groupedByDomainObject.entrySet())
-                .flatMap(entry -> {
-                    String[] parts = entry.getKey().split(":");
-                    var domainObjectType = parts[0];
-                    var domainObjectId = parts[1];
-                    var members = entry.getValue().stream().map(e -> new GroupMemberEvent.AggregatedGroupMembersStatusChangedEvent.Member(
-                            e.userId(), e.presence(), e.lastSeen(), e.status(), e.customMessage()
-                    )).toList();
-
-                    var event = new GroupMemberEvent.AggregatedGroupMembersStatusChangedEvent(domainObjectType, domainObjectId, members);
-                    return realTimePublisher.publish(domainObjectType, domainObjectId, event);
-                })
-                .then();
+        GroupMemberEvent.GroupMemberStatusChangedEvent firstEvent = events.get(0);
+        var members = events.stream()
+                .collect(Collectors.toMap(
+                        GroupMemberEvent.GroupMemberStatusChangedEvent::userId, e -> e,
+                        (existing, newEvent) -> newEvent  // LAST WIN
+                ))
+                .values().stream()
+                .map(e -> new GroupMemberEvent.AggregatedGroupMembersStatusChangedEvent.Member(
+                        e.userId(), e.presence(), e.lastSeen(), e.status(), e.customMessage()
+                )).toList();
+        var event = new GroupMemberEvent.AggregatedGroupMembersStatusChangedEvent(
+                firstEvent.domainObjectType(), firstEvent.domainObjectId(), members
+        );
+        return realTimePublisher.publish(firstEvent.domainObjectType(), firstEvent.domainObjectId(), event);
     }
 
     @Data
@@ -69,5 +70,6 @@ class AggregatedMessageSendPolicy {
     @ConfigurationProperties(prefix = "app.group.policy.aggregated-message-send-policy")
     static class PolicyProperties {
         private Integer bufferingTimespan = 30_000;
+        private Integer maxBatchSize = 1_0000;
     }
 }
