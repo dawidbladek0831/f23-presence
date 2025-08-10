@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import pl.app.presence.group_member.application.domain.model.GroupMemberEvent;
-import pl.app.presence.group_member.query.port.GroupMembersReadModelQueryService;
+import pl.app.presence.group_member.query.port.GroupMemberQueryService;
 import reactor.core.publisher.Mono;
 
 import java.util.stream.StreamSupport;
@@ -21,13 +21,13 @@ import java.util.stream.StreamSupport;
 class GroupMemberStatusChangedSendPolicy {
     private static final Logger logger = LoggerFactory.getLogger(GroupMemberStatusChangedSendPolicy.class);
     private final PolicyProperties policyProperties;
-    private final GroupMembersReadModelQueryService queryService;
+    private final GroupMemberQueryService queryService;
 
     private final IndividualMessageSendPolicy individualMessageSendPolicy;
     private final AggregatedMessageSendPolicy aggregatedMessageSendPolicy;
 
     private Mono<Void> handle(GroupMemberEvent.GroupMemberStatusChangedEvent event) {
-        queryService.fetchGroupMemberBy(event.domainObjectType(), event.domainObjectId()).collectList()
+        queryService.fetchAllBy(event.domainObjectType(), event.domainObjectId()).collectList()
                 .flatMap(groupMembers -> groupMembers.size() < policyProperties.getGroupSize()
                         ? individualMessageSendPolicy.handle(event)
                         : aggregatedMessageSendPolicy.handle(event)
@@ -57,7 +57,10 @@ class GroupMemberStatusChangedSendPolicy {
         )
         public void GroupMemberStatusChangedEvent(ConsumerRecords<ObjectId, GroupMemberEvent.GroupMemberStatusChangedEvent> records) {
             StreamSupport.stream(records.spliterator(), true)
-                    .forEach(record -> policy.handle(record.value()).block());
+                    .forEach(record -> {
+                        logger.trace("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
+                        policy.handle(record.value()).block();
+                    });
         }
     }
 

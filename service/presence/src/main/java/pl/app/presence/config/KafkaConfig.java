@@ -266,6 +266,10 @@ class KafkaConfig {
             props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 300_000);
             props.put(ProducerConfig.METADATA_MAX_IDLE_CONFIG, 600_000);
             props.put(ProducerConfig.METADATA_MAX_AGE_CONFIG, 600_000);
+
+            props.put(ProducerConfig.BATCH_SIZE_CONFIG, 512 * 1024);
+            props.put(ProducerConfig.LINGER_MS_CONFIG, 50);
+            props.put(ProducerConfig.BUFFER_MEMORY_CONFIG, 32 * 1024 * 1024);
             return props;
         }
     }

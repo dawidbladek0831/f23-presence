@@ -1,8 +1,10 @@
 package pl.app.presence.presence.application.domain.service;
 
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -24,6 +26,7 @@ class UserDisconnectionPolicy {
     private static final Logger logger = LoggerFactory.getLogger(UserDisconnectionPolicy.class);
     private final ReactiveMongoTemplate mongoTemplate;
     private final UserPresenceService service;
+    private final PolicyProperties properties;
 
     @Scheduled(fixedDelay = 30_000)
     public void scheduleTask() {
@@ -45,7 +48,14 @@ class UserDisconnectionPolicy {
         return mongoTemplate.query(UserPresence.class)
                 .matching(Query.query(Criteria
                         .where("presence").in(Presence.IDLE, Presence.ONLINE)
-                        .and("lastSeen").lt(Instant.now().minus(5, ChronoUnit.MINUTES))
+                        .and("lastSeen").lt(Instant.now().minus(properties.getDuration(), ChronoUnit.SECONDS))
                 )).all();
+    }
+
+    @Data
+    @Component
+    @ConfigurationProperties(prefix = "app.presence.policy.user-disconnection-policy")
+    static class PolicyProperties {
+        private Integer duration = 5 * 60;
     }
 }

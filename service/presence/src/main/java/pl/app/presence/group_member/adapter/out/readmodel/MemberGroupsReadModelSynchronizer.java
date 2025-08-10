@@ -3,6 +3,8 @@ package pl.app.presence.group_member.adapter.out.readmodel;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.bson.types.ObjectId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -18,6 +20,8 @@ import reactor.core.publisher.Mono;
 @Component
 @RequiredArgsConstructor
 class MemberGroupsReadModelSynchronizer {
+    private static final Logger logger = LoggerFactory.getLogger(MemberGroupsReadModelSynchronizer.class);
+
     private final ReactiveMongoTemplate mongoTemplate;
 
     public Mono<Void> handle(GroupMemberAddedEvent event) {
@@ -67,6 +71,7 @@ class MemberGroupsReadModelSynchronizer {
                 topics = "${app.kafka.topic.group-member-removed.name}"
         )
         public void GroupMemberRemovedEvent(ConsumerRecord<ObjectId, GroupMemberRemovedEvent> record) {
+            logger.trace("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
             policy.handle(record.value()).block();
         }
 
@@ -76,6 +81,7 @@ class MemberGroupsReadModelSynchronizer {
                 topics = "${app.kafka.topic.group-member-added.name}"
         )
         public void GroupMemberAddedEvent(ConsumerRecord<ObjectId, GroupMemberAddedEvent> record) {
+            logger.trace("received event {} {}-{} key: {},value: {}", record.value().getClass().getSimpleName(), record.partition(), record.offset(), record.key(), record.value());
             policy.handle(record.value()).block();
         }
 

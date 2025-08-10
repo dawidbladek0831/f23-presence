@@ -75,14 +75,11 @@ class KafkaTopicProperties {
     @Setter
     @Getter
     public static class Topic {
-        private String name;
-        private Integer partitions;
-        private String dtlSuffix;
+        private String name = "NAME_NOT_CONFIGURED";
+        private Integer partitions = 50;
+        private String dtlSuffix = ".DTL";
 
         public Topic() {
-            this.name = "NAME_NOT_CONFIGURED";
-            this.partitions = 1;
-            this.dtlSuffix = ".DTL";
         }
 
         public List<String> getTopicNames() {

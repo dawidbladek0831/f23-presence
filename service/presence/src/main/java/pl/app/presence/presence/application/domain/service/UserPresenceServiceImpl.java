@@ -20,17 +20,13 @@ class UserPresenceServiceImpl implements UserPresenceService {
     private final UserPresenceDomainRepository repository;
 
     private final PresenceCreationPolicy presenceCreationPolicy;
-    private final PresenceChangeDelayPolicy presenceChangeDelayPolicy;
+    private final PresenceChangedPolicy presenceChangedPolicy;
 
     @Override
     public Mono<UserPresence> upsert(UserPresenceCommand.UpsertPresenceCommand command) {
         return Mono.fromCallable(() ->
                 repository.fetch(command.userId())
-                        .flatMap(domain -> {
-                            domain.updateLastSeen();
-                            return repository.save(domain);
-                        })
-                        .flatMap(domain -> presenceChangeDelayPolicy.process(domain, command.presence()))
+                        .flatMap(domain -> presenceChangedPolicy.process(domain, command.presence()))
                         .onErrorResume(UserPresenceException.NotFoundUserPresenceException.class, e -> presenceCreationPolicy.process(command.userId(), command.presence()))
         ).doOnSubscribe(subscription ->
                 logger.trace("upserting user presence: {}", command.userId())
